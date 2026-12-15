@@ -44,8 +44,3 @@
 |`lab5\_6/02\_greedy\_beam\_dp.ipynb`|FFD и beam DP|
 |`lab5\_6/03\_criteria\_pareto.ipynb`|критерии, конфликты между ними, Парето|
 |`lab5\_6/04\_experiments.ipynb`|эксперименты и сравнение алгоритмов|
-
-## Запуск
-
-Python 3, нужен только `matplotlib`. Ноутбуки запускать из папки `lab5\_6`, чтобы работал `from common import \*`
-
