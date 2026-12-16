@@ -73,7 +73,7 @@ def check_constraints(inst, assign):
     2) номер контейнера от 0 до B-1 - значит контейнеров не больше B
     3) загрузка каждого контейнера не больше C
     """
-     if assign is None:
+    if assign is None:
         return False, "распределение отсутствует"
     try:
         size = len(assign)
@@ -124,7 +124,7 @@ def evaluate(inst, assign):
 
 def dominates(a, b):
     """a доминирует b: a не хуже по всем критериям и строго лучше хотя бы по одному"""
-   if len(a) != len(b):
+    if len(a) != len(b):
         raise ValueError("Векторы критериев должны иметь одинаковую длину")
     return all(x <= y for x, y in zip(a, b)) and any(x < y for x, y in zip(a, b))
 
