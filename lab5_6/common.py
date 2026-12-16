@@ -14,7 +14,7 @@ import math
 import random
 
 
-# ---------- Формат задачи ----------
+# формат задачи
 
 @dataclass
 class Instance:
@@ -33,9 +33,9 @@ class Instance:
         return len(self.t)  # число доступных контейнеров
 
 
-# Формат решения: список assign длины n
+# формат решения: список assign длины n
 # assign[i] = номер контейнера (0..B-1), в который положили груз i
-# Пример: assign = [0, 1, 0] - грузы 0 и 2 в контейнере 0, груз 1 в контейнере 1
+# пример: assign = [0, 1, 0] - грузы 0 и 2 в контейнере 0, груз 1 в контейнере 1
 
 
 def random_instance(n, B, seed=0, w_range=(10, 60), fill=0.85, step=10):
@@ -55,8 +55,7 @@ def random_instance(n, B, seed=0, w_range=(10, 60), fill=0.85, step=10):
     return Instance(w=w, p=p, d=d, C=C, t=t)
 
 
-# ---------- Ограничения ----------
-
+# ограничения
 def loads(inst, assign):
     """Загрузка каждого контейнера (сумма весов грузов в нём)"""
     L = [0] * inst.B
@@ -84,7 +83,7 @@ def check_constraints(inst, assign):
     return True, ""
 
 
-# ---------- Критерии (все минимизируем) ----------
+# критерии (все минимизируем)
 
 def lateness_cost(inst, i, b):
     """Штраф за груз i в контейнере b: часы опоздания * приоритет"""
@@ -112,7 +111,7 @@ def evaluate(inst, assign):
     return (f1(inst, assign), f2(inst, assign), f3(inst, assign))
 
 
-# ---------- Парето ----------
+# парето
 
 def dominates(a, b):
     """a доминирует b: a не хуже по всем критериям и строго лучше хотя бы по одному"""
