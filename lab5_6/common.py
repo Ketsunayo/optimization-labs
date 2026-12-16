@@ -10,6 +10,7 @@
 Подключение в ноутбуке: from common import *
 """
 from dataclasses import dataclass
+from numbers import Integral
 import math
 import random
 
@@ -72,9 +73,17 @@ def check_constraints(inst, assign):
     2) номер контейнера от 0 до B-1 - значит контейнеров не больше B
     3) загрузка каждого контейнера не больше C
     """
-    if len(assign) != inst.n:
+     if assign is None:
+        return False, "распределение отсутствует"
+    try:
+        size = len(assign)
+    except TypeError:
+        return False, "распределение должно быть последовательностью"
+    if size != inst.n:
         return False, "не у каждого груза есть контейнер"
     for i, b in enumerate(assign):
+        if isinstance(b, bool) or not isinstance(b, Integral):
+            return False, f"груз {i}: номер контейнера должен быть целым числом"
         if not (0 <= b < inst.B):
             return False, f"груз {i}: нет контейнера с номером {b}"
     for b, L in enumerate(loads(inst, assign)):
@@ -115,8 +124,9 @@ def evaluate(inst, assign):
 
 def dominates(a, b):
     """a доминирует b: a не хуже по всем критериям и строго лучше хотя бы по одному"""
+   if len(a) != len(b):
+        raise ValueError("Векторы критериев должны иметь одинаковую длину")
     return all(x <= y for x, y in zip(a, b)) and any(x < y for x, y in zip(a, b))
-
 
 def pareto_filter(solutions):
     """Оставляет только недоминируемые решения
@@ -130,3 +140,29 @@ def pareto_filter(solutions):
     pts = list(unique.items())
     front = [(c, s) for c, s in pts if not any(dominates(o, c) for o, _ in pts)]
     return sorted(front)
+
+def pareto_set(solutions):
+    """Все различные недоминируемые раскладки
+    среди переданных решений.
+    """
+    candidates = [(tuple(crit), sol) for crit, sol in solutions]
+    front_points = {crit for crit, _ in pareto_filter(candidates)}
+    seen = set()
+    result = []
+    for crit, sol in candidates:
+        key = (crit, tuple(sol))
+        if crit in front_points and key not in seen:
+            result.append((crit, sol))
+            seen.add(key)
+    return sorted(result, key=lambda pair: pair[0])
+
+def keep_best_state(costs, parents, state, cost, previous_state, bin_index):
+    """Безопасное объединение одинаковых состояний одного слоя DP.
+    Для одинаковых загрузок контейнеров сохраняем
+    состояние с минимальным накопленным опозданием.
+    """
+    if state not in costs or cost < costs[state]:
+        costs[state] = cost
+        parents[state] = (previous_state, bin_index)
+        return True
+    return False
