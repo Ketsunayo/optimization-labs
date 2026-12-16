@@ -6,7 +6,7 @@ from itertools import product
 from common import *
 
 
-# ---------- Полный перебор ----------
+# полный перебор
 
 def brute_force_min_bins(inst):
     """ЛР5: перебираем все B^n раскладок, ищем минимум контейнеров
@@ -40,7 +40,7 @@ def brute_force_pareto(inst):
     return pareto_filter(sols)
 
 
-# ---------- Точное DP, ЛР5 ----------
+# точное DP, ЛР5
 
 def dp_min_bins(inst):
     """ЛР5: точное DP по состояниям (i, загрузки контейнеров)
@@ -94,7 +94,7 @@ def dp_min_bins(inst):
     return used(best_state), assign, layers
 
 
-# ---------- Точное DP, ЛР6 ----------
+# точное DP, ЛР6
 
 def dp_pareto(inst):
     """ЛР6: точный Парето-фронт по (f1, f2, f3)
@@ -123,7 +123,6 @@ def dp_pareto(inst):
                     par[new] = (state, b)
         parents.append(par)
         g = nxt
-
     # каждое конечное состояние даёт одну точку (f1, f2, f3)
     candidates = [((sum(1 for x in L if x > 0), late, max(L) - min(L)), L)
                   for L, late in g.items()]
