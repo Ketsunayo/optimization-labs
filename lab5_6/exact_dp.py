@@ -134,3 +134,95 @@ def dp_pareto(inst):
             s, assign[i] = parents[i][s]
         front.append((crit, assign))
     return front, sum(len(p) for p in parents)
+
+
+# DP по маскам (как в условии)
+
+def dp_masks_min_bins(inst):
+    """ЛР5: DP по маскам
+
+    mask - какие грузы уже разложены (бит i равен 1, если груз i уложен)
+    dp[mask] = (k, L): k - сколько контейнеров открыто, L - загрузка последнего открытого
+    Грузы кладём по одному в последний открытый контейнер, если не влезает - открываем новый
+    Из всех способов прийти в mask берём лучшую пару: меньше k, при равном k меньше L
+    Время O(n * 2^n), от величины весов не зависит
+    Возвращает (число контейнеров, раскладка, число масок) или (None, None, число масок)
+    """
+    n, C = inst.n, inst.C
+    size = 1 << n
+    if n == 0 or max(inst.w) > C:
+        return None, None, size
+    WORST = (n + 1, 0)
+    dp = [WORST] * size
+    parent = [None] * size
+    dp[0] = (1, 0)  # открыт один пустой контейнер
+    for mask in range(size):
+        k, L = dp[mask]
+        for j in range(n):
+            if mask >> j & 1:
+                continue
+            w = inst.w[j]
+            new = (k, L + w) if L + w <= C else (k + 1, w)
+            nxt = mask | 1 << j
+            if new < dp[nxt]:
+                dp[nxt] = new
+                parent[nxt] = (mask, j)
+    k = dp[size - 1][0]
+    if k > inst.B:
+        return None, None, size
+    # восстановление: порядок, в котором клали грузы, потом раскладываем заново
+    order, mask = [], size - 1
+    while mask:
+        mask, j = parent[mask]
+        order.append(j)
+    order.reverse()
+    assign, cur, load = [0] * n, 0, 0
+    for j in order:
+        if load + inst.w[j] > C:
+            cur, load = cur + 1, 0
+        load += inst.w[j]
+        assign[j] = cur
+    return k, assign, size
+
+
+def dp_masks_pareto(inst):
+    """ЛР6: DP по маскам, как в условии - состояние (mask, загрузки контейнеров)
+
+    Из состояния можно положить любой ещё не разложенный груз в любой контейнер
+    В каждом состоянии храним минимальное f2 (как в dp_pareto)
+    Возвращает (фронт: список ((f1, f2, f3), раскладка), всего состояний)
+    """
+    n, B, C = inst.n, inst.B, inst.C
+    start = (0, (0,) * B)
+    layer = {start: 0}
+    parent = {}
+    total = 1
+    for _ in range(n):  # за один шаг укладываем ещё один груз
+        nxt = {}
+        for (mask, L), late in layer.items():
+            for j in range(n):
+                if mask >> j & 1:
+                    continue
+                for b in range(B):
+                    if L[b] + inst.w[j] > C:
+                        continue
+                    new_L = list(L)
+                    new_L[b] += inst.w[j]
+                    key = (mask | 1 << j, tuple(new_L))
+                    cost = late + lateness_cost(inst, j, b)
+                    if key not in nxt or cost < nxt[key]:
+                        nxt[key] = cost
+                        parent[key] = ((mask, L), j, b)
+        total += len(nxt)
+        layer = nxt
+
+    candidates = [((sum(1 for x in L if x > 0), late, max(L) - min(L)), (mask, L))
+                  for (mask, L), late in layer.items()]
+    front = []
+    for crit, key in pareto_filter(candidates):
+        assign = [0] * n
+        while key != start:
+            key, j, b = parent[key]
+            assign[j] = b
+        front.append((crit, assign))
+    return front, total
