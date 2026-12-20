@@ -78,7 +78,7 @@
 <section class="slide dark">
   <div class="tag">ЛР5-6 · вариант 2 · многокритериальная упаковка контейнеров</div>
   <h1>Как отправить 6 грузов<br>на 3 фурах?</h1>
-  <p class="lead">Меньше фур, никто не опаздывает, фуры загружены ровно - всё сразу не получается. Разбираемся, чем за что приходится платить и как это быстро посчитать</p>
+  <p class="lead">Есть грузы, у каждого свой вес, срок и важность, и несколько фур, которые уходят в разное время. Хочется обойтись меньшим числом фур, никого не задержать и загрузить фуры ровно. Всё сразу обычно не получается - разбираемся, чем приходится жертвовать и как быстро найти хорошие варианты</p>
   <div class="stages">
     <div><b>1</b> Постановка - Сергей</div>
     <div><b>2</b> Данные - Тимофей</div>
@@ -94,7 +94,7 @@
 <!-- 2 -->
 <section class="slide">
   <div class="tag">Этап 1 · постановка · Сергей</div>
-  <h2>Шесть грузов, три фуры по 10 единиц веса</h2>
+  <h2>Наш пример: шесть грузов и три фуры по 10 единиц веса</h2>
   <div class="row">
     <div class="col">
       <table>
@@ -106,12 +106,12 @@
         <tr><td>4</td><td class="num">3</td><td class="num">1</td><td class="num">25</td></tr>
         <tr><td>5</td><td class="num">3</td><td class="num">2</td><td class="num">25</td></tr>
       </table>
-      <p class="note" style="margin-top:14px">Фуры уходят в 10, 20 и 30 ч. Сумма весов 20 - ровно две фуры. Этот пример общий для всей команды</p>
+      <p class="note" style="margin-top:14px">Фуры уходят в 10, 20 и 30 ч. Всего грузов на 20 единиц, то есть впритык на две фуры. На этом примере каждый из нас показывает свой метод</p>
     </div>
     <div class="col" style="display:flex;flex-direction:column;gap:14px">
-      <div class="card"><h3>f<sub>1</sub> - меньше фур</h3><p>число занятых контейнеров</p></div>
-      <div class="card"><h3>f<sub>2</sub> - не опаздывать</h3><p>часы опоздания × приоритет груза</p></div>
-      <div class="card"><h3>f<sub>3</sub> - грузить ровно</h3><p>самая загруженная фура минус самая пустая</p></div>
+      <div class="card"><h3>f<sub>1</sub> - меньше фур</h3><p>сколько фур реально пришлось задействовать - каждая лишняя стоит денег</p></div>
+      <div class="card"><h3>f<sub>2</sub> - не опаздывать</h3><p>если груз уехал позже своего срока, считаем часы опоздания и умножаем на важность груза</p></div>
+      <div class="card"><h3>f<sub>3</sub> - грузить ровно</h3><p>разница между самой загруженной и самой пустой фурой - чем меньше, тем ровнее</p></div>
     </div>
   </div>
 </section>
@@ -119,78 +119,79 @@
 <!-- 3 -->
 <section class="slide">
   <div class="tag">Этап 1 · постановка · Сергей</div>
-  <h2>Математическая постановка</h2>
+  <h2>То же самое на языке математики</h2>
   <div class="row">
     <div class="col card">
       <h3>Переменные и ограничения</h3>
       <div class="math">
-        x<sub>ib</sub> ∈ {0, 1} - груз i в контейнере b<br>
-        Σ<sub>b</sub> x<sub>ib</sub> = 1 - каждый груз ровно в одном<br>
-        Σ<sub>i</sub> w<sub>i</sub> x<sub>ib</sub> ≤ C · y<sub>b</sub> - без перегруза<br>
-        y<sub>b</sub> ∈ {0, 1}, b = 1 … B - не больше B фур
+        x<sub>ib</sub> ∈ {0, 1} - равно 1, если груз i лежит в фуре b<br>
+        Σ<sub>b</sub> x<sub>ib</sub> = 1 - каждый груз лежит ровно в одной фуре<br>
+        Σ<sub>i</sub> w<sub>i</sub> x<sub>ib</sub> ≤ C · y<sub>b</sub> - фура не перегружена<br>
+        y<sub>b</sub> ∈ {0, 1} - используется ли фура b, всего их B
       </div>
     </div>
     <div class="col card">
-      <h3>Критерии (все минимизируем)</h3>
+      <h3>Что минимизируем</h3>
       <div class="math">
         f<sub>1</sub> = Σ<sub>b</sub> y<sub>b</sub><br>
         f<sub>2</sub> = Σ<sub>i,b</sub> p<sub>i</sub> · max(0, t<sub>b</sub> − d<sub>i</sub>) · x<sub>ib</sub><br>
         f<sub>3</sub> = max<sub>b</sub> L<sub>b</sub> − min<sub>b</sub> L<sub>b</sub>
       </div>
+      <p style="margin-top:12px">L<sub>b</sub> - загрузка фуры b, t<sub>b</sub> - когда она уходит</p>
     </div>
   </div>
-  <div class="take"><b>ЛР5</b> - min f<sub>1</sub>, фуры одинаковые, B до 5. <b>ЛР6</b> - все три сразу: ответ не одно решение, а Парето-фронт</div>
+  <div class="take"><b>ЛР5</b> - смотрим только на число фур (фуры одинаковые, их до 5). <b>ЛР6</b> - учитываем все три критерия сразу, поэтому ответ уже не одно решение, а набор компромиссов, Парето-фронт</div>
 </section>
 
 <!-- 4 -->
 <section class="slide">
   <div class="tag">Этап 1 · постановка · Сергей</div>
-  <h2>В реальной логистике задача огромная</h2>
+  <h2>В жизни таких задач очень много, и решать их надо быстро</h2>
   <div class="row" style="flex:0 0 auto">
     <div class="col"><div class="stat">55 <small>млн</small></div><div class="statlbl">контейнеров (TEU) прошло через порт Шанхая за 2025 год, около 150 тыс. в сутки</div></div>
     <div class="col"><div class="stat">6,8 <small>млн</small></div><div class="statlbl">заказов Ozon в сутки (2,48 млрд за 2025 год)</div></div>
     <div class="col"><div class="stat">&lt; 0,4 <small>с</small></div><div class="statlbl">на решение по одной посылке: сортер обрабатывает до 10 тыс. в час</div></div>
-    <div class="col"><div class="stat">33</div><div class="statlbl">паллеты в одной еврофуре (20 т, 82-92 м³)</div></div>
+    <div class="col"><div class="stat">33</div><div class="statlbl">паллеты влезает в обычную еврофуру (20 т, 82-92 м³)</div></div>
   </div>
-  <div class="take">Реальные задачи - сотни грузов и десятки фур, а на расчёт секунды. Точные методы у нас - эталон на малых задачах, в жизни работают приближённые</div>
+  <div class="take">В жизни это сотни грузов и десятки фур, а на расчёт есть секунды. Поэтому точные методы мы используем как эталон на небольших задачах, а на практике работают приближённые</div>
   <p class="note">Источники: <a href="https://english.shanghai.gov.cn/en-ShanghaiinNumbers/20260205/b19d86fb23684b58b53b94cb604ff2d5.html">Shanghai gov</a> · <a href="https://www.retail.ru/news/ozon-dovel-dolyu-pererabotki-otkhodov-na-skladakh-do-81-27-aprelya-2026-277195/">Retail.ru</a> · <a href="https://rg.ru/2026/03/18/rossijskij-marketplejs-vnedriaet-unikalnoe-sortirovochnoe-oborudovanie-v-logistike.html">РГ</a> · <a href="https://lardi-trans.by/en/20-ton/">Lardi-Trans</a>. Подробно - 01, п. 1</p>
 </section>
 
 <!-- 5 -->
 <section class="slide">
   <div class="tag">Этап 1 · постановка · Сергей</div>
-  <h2>Задача дискретная и NP-трудная</h2>
+  <h2>Почему задача сложная</h2>
   <ul class="pts">
-    <li><b>Дискретная и невыпуклая</b> - груз не разрежешь, методы первой половины курса не подходят</li>
-    <li><b>B<sup>n</sup> вариантов раскладки</b> - каждый груз в один из B контейнеров</li>
-    <li><b>NP-трудна уже при двух фурах:</b> "влезут ли грузы в две фуры по S" - это задача о разбиении</li>
-    <li>Значит, быстрого точного алгоритма нет. Есть точный, но медленный, и быстрый, но неточный</li>
+    <li><b>Дискретная</b> - груз нельзя разрезать на части, поэтому методы из первой половины курса (градиентные и т.п.) здесь не работают</li>
+    <li><b>Вариантов очень много</b> - каждый груз можно положить в любую из B фур, всего B<sup>n</sup> раскладок</li>
+    <li><b>NP-трудна уже при двух фурах</b> - вопрос "можно ли поделить грузы на две равные по весу части" это известная задача о разбиении, и она частный случай нашей</li>
+    <li>Значит, быстрого и при этом точного алгоритма не известно - приходится выбирать между точным, но медленным, и быстрым, но приблизительным</li>
   </ul>
-  <div class="take">Поэтому в работе два семейства: точные методы (перебор, DP) и приближённые (жадный, Beam DP)</div>
+  <div class="take">Мы делаем и то и другое - точные методы (перебор, DP) и приближённые (жадный алгоритм, Beam DP), а потом сравниваем их</div>
 </section>
 
 <!-- 6 -->
 <section class="slide">
   <div class="tag">Этап 2 · данные · Тимофей</div>
-  <h2>Один пример и 269 задач для всех</h2>
+  <h2>Общий пример и 269 тестовых задач для всех методов</h2>
   <div class="row">
     <div class="col">
       <table>
         <tr><th>набор</th><th class="num">задач</th><th>n</th><th>B</th><th>зачем</th></tr>
-        <tr><td>lr5_small</td><td class="num">55</td><td>8-15</td><td>2, 3, 5</td><td>оптимум известен</td></tr>
-        <tr><td>lr5_tight</td><td class="num">45</td><td>10-15</td><td>2, 3, 5</td><td>плотно, жадному трудно</td></tr>
-        <tr><td>lr5_large</td><td class="num">24</td><td>30-100</td><td>5</td><td>точные не тянут</td></tr>
-        <tr><td>lr6_exact</td><td class="num">100</td><td>8-15</td><td>2</td><td>как в условии</td></tr>
-        <tr><td>lr6_medium</td><td class="num">18</td><td>12-18</td><td>3</td><td>на границе точного</td></tr>
-        <tr><td>lr6_large</td><td class="num">27</td><td>30-80</td><td>5</td><td>только приближённые</td></tr>
+        <tr><td>lr5_small</td><td class="num">55</td><td>8-15</td><td style="white-space:nowrap">2, 3, 5</td><td>небольшие, оптимум находится</td></tr>
+        <tr><td>lr5_tight</td><td class="num">45</td><td style="white-space:nowrap">10-15</td><td style="white-space:nowrap">2, 3, 5</td><td>фуры забиты почти полностью</td></tr>
+        <tr><td>lr5_large</td><td class="num">24</td><td style="white-space:nowrap">30-100</td><td>5</td><td>точные методы не успевают</td></tr>
+        <tr><td>lr6_exact</td><td class="num">100</td><td>8-15</td><td>2</td><td>размеры как в условии ЛР6</td></tr>
+        <tr><td>lr6_medium</td><td class="num">18</td><td style="white-space:nowrap">12-18</td><td>3</td><td>точный метод на пределе</td></tr>
+        <tr><td>lr6_large</td><td class="num">27</td><td style="white-space:nowrap">30-80</td><td>5</td><td>только приближённые методы</td></tr>
       </table>
     </div>
-    <div class="col" style="flex:.7">
+    <div class="col" style="flex:.6">
       <ul class="pts">
-        <li>демо-пример и его точный фронт - общий эталон команды</li>
-        <li>сценарии: обычный, плотный, свободный, срочный, тяжёлый</li>
-        <li>задачи подобраны так, чтобы f<sub>1</sub> не всегда был равен B</li>
-        <li>разрешимость каждой задачи проверена</li>
+        <li>демо-пример и его точный ответ - общий эталон, на нём проверяет себя каждый метод</li>
+        <li>разные сценарии - обычный, плотный, свободный, срочный, с тяжёлыми грузами</li>
+        <li>задачи подобраны так, чтобы не всегда были нужны все фуры, иначе f<sub>1</sub> нечего минимизировать</li>
+        <li>для каждой задачи проверено, что решение вообще существует</li>
       </ul>
     </div>
   </div>
@@ -199,37 +200,38 @@
 <!-- 7 -->
 <section class="slide">
   <div class="tag">Этап 3 · критерии и Парето · Полина</div>
-  <h2>Критерии спорят друг с другом</h2>
+  <h2>Критерии мешают друг другу</h2>
   <div class="row" style="flex:0 0 auto">
     <div class="col">
       <table>
         <tr><th>вариант</th><th>загрузки</th><th class="num">f<sub>1</sub></th><th class="num">f<sub>2</sub></th><th class="num">f<sub>3</sub></th></tr>
         <tr><td>A - всё в две фуры</td><td>10, 10, 0</td><td class="num ok">2</td><td class="num ok">0</td><td class="num hl">10</td></tr>
         <tr><td>B - груз 4 в третью</td><td>10, 7, 3</td><td class="num hl">3</td><td class="num hl">5</td><td class="num ok">7</td></tr>
-        <tr><td>C - B, но грузы 0 и 1 поменяли</td><td>10, 7, 3</td><td class="num">3</td><td class="num">10</td><td class="num">7</td></tr>
-        <tr><td>D - A, но грузы 0 и 1 поменяли</td><td>10, 10, 0</td><td class="num">2</td><td class="num">5</td><td class="num">10</td></tr>
+        <tr><td>C - как B, но грузы 0 и 1 поменяли местами</td><td>10, 7, 3</td><td class="num">3</td><td class="num">10</td><td class="num">7</td></tr>
+        <tr><td>D - как A, но грузы 0 и 1 поменяли местами</td><td>10, 10, 0</td><td class="num">2</td><td class="num">5</td><td class="num">10</td></tr>
       </table>
     </div>
   </div>
   <ul class="pts" style="margin-top:26px">
-    <li><b>A и B нельзя сравнить:</b> A лучше по фурам и опозданиям, B - по ровности</li>
-    <li><b>A доминирует D, B доминирует C:</b> не хуже по всем критериям и лучше хотя бы по одному</li>
+    <li><b>A и B нельзя сравнить</b> - у A меньше фур и нет опозданий, зато B загружен ровнее</li>
+    <li><b>A лучше D, а B лучше C</b> (говорят "доминирует") - не хуже по всем критериям и лучше хотя бы по одному, так что C и D можно сразу отбросить</li>
+    <li>Варианты, которые никто не доминирует, и образуют Парето-фронт - из них диспетчер и выбирает</li>
   </ul>
 </section>
 
 <!-- 8 -->
 <section class="slide">
   <div class="tag">Этап 3 · критерии и Парето · Полина</div>
-  <h2>Из 729 раскладок - 5 разумных компромиссов</h2>
+  <h2>Из 729 раскладок по-настоящему разумных всего 5</h2>
   <div class="row">
     <div class="col" style="flex:.8">
       <table>
-        <tr><td>всех раскладок 3<sup>6</sup></td><td class="num"><b>729</b></td></tr>
-        <tr><td>допустимых (без перегруза)</td><td class="num"><b>414</b></td></tr>
-        <tr><td>недоминируемых</td><td class="num"><b>10</b></td></tr>
-        <tr><td>разных точек фронта</td><td class="num hl">5</td></tr>
+        <tr><td>всего раскладок (3<sup>6</sup>)</td><td class="num"><b>729</b></td></tr>
+        <tr><td>из них без перегруза</td><td class="num"><b>414</b></td></tr>
+        <tr><td>которые никто не доминирует</td><td class="num"><b>10</b></td></tr>
+        <tr><td>разных по значениям критериев</td><td class="num hl">5</td></tr>
       </table>
-      <p class="lead" style="font-size:19px;margin-top:22px">Остальные 409 раскладок хуже какой-то из этих по всем критериям сразу - их можно не показывать диспетчеру</p>
+      <p class="lead" style="font-size:19px;margin-top:22px">Остальные раскладки хуже какой-то из этих пяти сразу по всем критериям, так что показывать их диспетчеру нет смысла</p>
     </div>
     <div class="col"><svg id="frontSvg" viewBox="0 0 560 360" width="100%"></svg></div>
   </div>
@@ -238,8 +240,8 @@
 <!-- 9 -->
 <section class="slide">
   <div class="tag">Этап 4 · перебор и точное DP · Сергей</div>
-  <h2>Что мешает перебирать дальше</h2>
-  <p class="lead">Каждый новый груз умножает число раскладок на B. Перебор проверяет одну раскладку примерно за 0,7 мкс</p>
+  <h2>Почему перебор быстро перестаёт работать</h2>
+  <p class="lead">Каждый новый груз умножает число вариантов на B. Одна раскладка проверяется примерно за 0,7 мкс - подвигайте ползунок и посмотрите, сколько уйдёт на все</p>
   <div class="row" style="align-items:flex-start">
     <div class="col">
       <div style="font-size:18px;color:var(--muted);margin-bottom:6px">грузов n = <b id="nVal" style="color:var(--navy)">6</b></div>
@@ -255,8 +257,8 @@
       </div>
     </div>
     <div class="col">
-      <div class="card"><div class="statlbl">раскладок B<sup>n</sup></div><div class="big" id="varOut">729</div></div>
-      <div class="card" style="margin-top:14px"><div class="statlbl">перебор будет считать</div><div class="big" id="timeOut">0,5 мс</div></div>
+      <div class="card"><div class="statlbl">вариантов раскладки (B<sup>n</sup>)</div><div class="big" id="varOut">729</div></div>
+      <div class="card" style="margin-top:14px"><div class="statlbl">перебор займёт</div><div class="big" id="timeOut">0,5 мс</div></div>
     </div>
   </div>
 </section>
@@ -264,19 +266,20 @@
 <!-- 10 -->
 <section class="slide">
   <div class="tag">Этап 4 · перебор и точное DP · Сергей</div>
-  <h2>DP: одинаковые загрузки - одно состояние</h2>
-  <p class="lead">Что можно сделать с остальными грузами, зависит только от загрузок фур, а не от того, какой груз где лежит. Такие раскладки склеиваем: на демо-примере <b>729 раскладок → 27 состояний</b></p>
+  <h2>Идея DP - не считать одно и то же дважды</h2>
+  <p class="lead">Для оставшихся грузов важно только, насколько загружена каждая фура, а не какие именно грузы в ней лежат. Поэтому раскладки с одинаковыми загрузками объединяем в одно состояние - на демо-примере вместо <b>729 раскладок остаётся 27 состояний</b></p>
   <div class="row">
     <div class="col card">
       <h3>DP по маскам (как в условии)</h3>
-      <p>Состояние - множество уже разложенных грузов. 2<sup>n</sup> масок, время n · 2<sup>n</sup>. <b>От величины весов не зависит</b></p>
+      <p>Запоминаем, какие грузы уже разложены (маска из n нулей и единиц). Масок 2<sup>n</sup>, работы n · 2<sup>n</sup>. <b>Не важно, большие веса или маленькие</b></p>
     </div>
     <div class="col card">
       <h3>Послойное DP</h3>
-      <p>Грузы по порядку, состояние - (номер груза, загрузки). Маска сворачивается в номер шага. Состояний ≤ n · (C+1)<sup>B−1</sup> - <b>растёт с весами</b></p>
+      <p>Раскладываем грузы по одному, состояние - номер груза и загрузки фур. Состояний не больше n · (C+1)<sup>B−1</sup>, поэтому <b>чем крупнее веса и вместимость, тем их больше</b></p>
     </div>
   </div>
-  <div class="math" style="margin-top:18px;font-size:21px">F(i, L) = min<sub>b: L<sub>b</sub>+w ≤ C</sub> F(i+1, L + w<sub>i+1</sub>e<sub>b</sub>),&nbsp;&nbsp; F(n, L) = число непустых L<sub>b</sub></div>
+  <div class="math" style="margin-top:18px;font-size:21px">F(i, L) = min<sub>b: L<sub>b</sub>+w<sub>i+1</sub> ≤ C</sub> F(i+1, L + w<sub>i+1</sub>e<sub>b</sub>),&nbsp;&nbsp; F(n, L) = число непустых L<sub>b</sub></div>
+  <p class="note" style="margin-top:6px">F(i, L) - сколько фур понадобится в итоге, если уже разложено i грузов и фуры загружены на L. Кладём следующий груз в любую фуру, где он влезает, и берём лучший вариант</p>
 </section>
 
 <!-- 11 -->
@@ -284,43 +287,43 @@
   <div class="tag">Этап 4 · перебор и точное DP · Сергей</div>
   <h2>Насколько DP быстрее перебора</h2>
   <div class="row" style="flex:0 0 auto">
-    <div class="col"><div class="stat">−94%</div><div class="statlbl">время ЛР5 против перебора, 50 задач, где перебор успевает</div></div>
-    <div class="col"><div class="stat">−98,7%</div><div class="statlbl">время ЛР6 против перебора, 100 задач из условия (n ≤ 15, B = 2)</div></div>
-    <div class="col"><div class="stat">3-5×</div><div class="statlbl">DP по маскам быстрее послойного, когда веса крупные и B = 5</div></div>
+    <div class="col"><div class="stat">−94%</div><div class="statlbl">на столько меньше времени, чем у перебора, в ЛР5 (50 задач, где перебор вообще успевает)</div></div>
+    <div class="col"><div class="stat">−98,7%</div><div class="statlbl">то же для ЛР6 на 100 задачах размером как в условии (до 15 грузов, 2 фуры)</div></div>
+    <div class="col"><div class="stat">3-5×</div><div class="statlbl">во столько раз DP по маскам быстрее послойного, когда веса крупные и фур 5</div></div>
   </div>
   <ul class="pts" style="margin-top:34px">
-    <li>оба DP совпали с перебором на всех проверочных задачах</li>
-    <li>у них противоположные слабые места: маски упираются в 2<sup>n</sup>, послойное - в величину весов</li>
+    <li>на всех проверочных задачах оба DP дали тот же ответ, что и перебор, то есть они точные</li>
+    <li>слабые места у них разные - DP по маскам упирается в число грузов (2<sup>n</sup>), послойное - в размер весов и вместимости</li>
   </ul>
 </section>
 
 <!-- 12 -->
 <section class="slide">
   <div class="tag">Этап 5 · безопасное отсечение · Полина</div>
-  <h2>Что можно выбрасывать, а что нельзя</h2>
+  <h2>Что можно отбрасывать по ходу, а что нельзя</h2>
   <div class="row">
     <div class="col card">
-      <h3 class="ok">Можно: одинаковые загрузки</h3>
-      <p>B = [1, 0] и C = [0, 1]: загрузки (4, 4, 0) у обоих, штраф 0 и 5. Любое продолжение подходит обоим - оставляем меньший штраф. Так работает DP в ЛР6</p>
+      <h3 class="ok">Можно - если загрузки одинаковые</h3>
+      <p>Раскладки B = [1, 0] и C = [0, 1] дают одинаковые загрузки фур (4, 4, 0), а штрафы 0 и 5. Дальше оба варианта продолжаются одинаково, поэтому оставляем тот, где штраф меньше. На этом построено DP в ЛР6</p>
     </div>
     <div class="col card">
-      <h3 class="hl">Нельзя: разные загрузки</h3>
-      <p>P (2, 5, 7) доминирует Q (2, 5, 8). Но в P у первой фуры свободно 3, а у Q - 7. Если выбросить Q, теряется точка фронта (3, 10, 6): у P продолжение даёт 7 + 3 + 3 = 13 &gt; 10</p>
+      <h3 class="hl">Нельзя - если загрузки разные</h3>
+      <p>Вариант P с критериями (2, 5, 7) пока лучше Q (2, 5, 8). Но у P в первой фуре свободно 3, а у Q - 7. Если выкинуть Q заранее, потеряем точку фронта (3, 10, 6) - у P на неё не хватает места (7 + 3 + 3 = 13 &gt; 10)</p>
     </div>
   </div>
-  <div class="take">Сравнивать по Парето можно только раскладки с одинаковыми загрузками. Разные - только в самом конце</div>
+  <div class="take">Итого по ходу решения сравнивать по Парето можно только раскладки с одинаковыми загрузками, а все остальные только в самом конце</div>
 </section>
 
 <!-- 13 -->
 <section class="slide">
   <div class="tag">Этап 6 · жадный и Beam DP · Роман</div>
-  <h2>FFD: решает один раз и не пересматривает</h2>
+  <h2>Жадный FFD - решает сразу и больше не пересматривает</h2>
   <div class="row">
     <div class="col" style="flex:.9">
       <ul class="pts">
-        <li>сортирует грузы по убыванию веса, каждый кладёт в первую фуру, где влезает</li>
-        <li><b>жадность:</b> дозаполняет уже открытую фуру прямо сейчас и не смотрит вперёд</li>
-        <li>O(n log n + nB) - одна ветка из B<sup>n</sup></li>
+        <li>сортирует грузы от тяжёлых к лёгким и кладёт каждый в первую фуру, где он помещается</li>
+        <li><b>в этом и жадность</b> - забивает уже открытую фуру прямо сейчас и не думает, что будет дальше</li>
+        <li>работает очень быстро, O(n log n + nB) - по сути проходит только одну раскладку из B<sup>n</sup></li>
       </ul>
       <div style="display:flex;gap:10px;margin-top:16px">
         <button class="ctl" id="ffdNext">следующий груз →</button><button class="ctl" id="ffdReset">сначала</button>
@@ -337,17 +340,17 @@
 <!-- 14 -->
 <section class="slide">
   <div class="tag">Этап 6 · жадный и Beam DP · Роман</div>
-  <h2>Beam DP: хранить K лучших состояний</h2>
+  <h2>Beam DP - DP, который помнит только K лучших вариантов</h2>
   <div class="row">
     <div class="col card">
       <h3>Как работает</h3>
-      <p>Те же слои, что в точном DP, но после каждого груза оставляем K состояний: меньше открытых фур, плотнее загрузка. Остальные удаляем навсегда</p>
-      <p style="margin-top:10px">K = 1 - это путь FFD: удаляется (4, 4, 0), ответ 3 фуры. <b>K = 2</b> - (4, 4, 0) выживает, ответ (10, 10, 0) - оптимум</p>
+      <p>Те же шаги, что в точном DP, но после каждого груза оставляем только K самых перспективных состояний - где меньше открытых фур и они плотнее забиты. Остальные выбрасываем и больше к ним не возвращаемся</p>
+      <p style="margin-top:10px">При K = 1 получается ровно то же, что у FFD - вариант (4, 4, 0) выбрасывается, и выходит 3 фуры. Уже при <b>K = 2</b> он сохраняется, и мы получаем оптимум (10, 10, 0)</p>
     </div>
     <div class="col card">
-      <h3>Какой K брать</h3>
-      <p>ЛР5, 15 плотных задач: при B ≤ 3 хватает K = 10, при B = 5 - только <b>K = 500</b>. Это 6 мс против 200+ мс у точного DP</p>
-      <p style="margin-top:10px">ЛР6: <b>K = 30</b> находит 80% точек точного фронта</p>
+      <h3>Какое K брать</h3>
+      <p>Чем больше K, тем точнее, но дольше. В ЛР5 на 15 плотных задачах при B ≤ 3 хватает K = 10, а при B = 5 нужно <b>K = 500</b>. Это всё равно 6 мс против 200+ мс у точного DP</p>
+      <p style="margin-top:10px">В ЛР6 при <b>K = 30</b> Beam DP находит 80% точек точного фронта</p>
     </div>
   </div>
 </section>
@@ -355,7 +358,7 @@
 <!-- 15 -->
 <section class="slide">
   <div class="tag">Этап 7 · эксперименты · Дарья</div>
-  <h2>ЛР5: Beam DP нашёл оптимум везде</h2>
+  <h2>ЛР5: Beam DP всегда нашёл оптимум, FFD - нет</h2>
   <table>
     <tr><th>набор</th><th class="num">FFD: оптимум</th><th class="num">FFD: ошибка</th><th class="num">Beam DP: оптимум</th><th class="num">Beam DP: время</th><th class="num">точное DP</th></tr>
     <tr><td>lr5_small, 55</td><td class="num">100%</td><td class="num">0%</td><td class="num ok">100%</td><td class="num">4 мс</td><td class="num">57 мс</td></tr>
@@ -363,42 +366,42 @@
     <tr><td>lr5_large, 24</td><td class="num">96%</td><td class="num">+1%</td><td class="num ok">100%</td><td class="num">81 мс</td><td class="num">-</td></tr>
   </table>
   <ul class="pts" style="margin-top:24px">
-    <li>на плотных задачах FFD в 7 из 45 случаев говорит "не влезает", хотя решение есть</li>
-    <li>на больших задачах Beam DP попал в нижнюю оценку ⌈Σw / C⌉ - значит, это доказанный оптимум</li>
+    <li>на плотных задачах FFD в 7 случаях из 45 говорит "не влезает", хотя разложить грузы можно</li>
+    <li>большие задачи точно не проверить, но Beam DP каждый раз выходил на нижнюю границу ⌈Σw / C⌉ - меньше фур просто не бывает, значит это оптимум</li>
   </ul>
-  <p class="note">Одни и те же 124 задачи для всех методов, время - медиана трёх запусков</p>
+  <p class="note">Все методы запускались на одних и тех же 124 задачах, время - медиана трёх запусков</p>
 </section>
 
 <!-- 16 -->
 <section class="slide">
   <div class="tag">Этап 7 · эксперименты · Дарья</div>
-  <h2>ЛР6: Beam DP держит фронт, жадный - только края</h2>
+  <h2>ЛР6: Beam DP находит почти весь фронт, жадный - только крайние точки</h2>
   <div class="row">
     <div class="col">
-      <div class="statlbl" style="margin-bottom:10px">HV - какую часть "хороших" решений закрывает фронт, доля от эталона</div>
+      <div class="statlbl" style="margin-bottom:10px">HV (гиперобъём) - насколько хорошо найденные решения покрывают фронт, 1 = как у эталона</div>
       <div id="hvBars"></div>
     </div>
     <div class="col" style="flex:.8">
       <ul class="pts">
-        <li>жадный находит лишь 2-13% точек эталона</li>
-        <li>Beam DP при B = 3: <b>13 мс</b> против <b>3,3 с</b> у точного DP</li>
-        <li>при B = 5, n до 80 точное DP не запустить, Beam DP - 0,2 с</li>
+        <li>жадный находит всего 2-13% точек эталона, в основном крайние варианты</li>
+        <li>при B = 3 Beam DP считает <b>13 мс</b>, а точное DP - <b>3,3 с</b></li>
+        <li>при B = 5 и n до 80 точное DP уже не запустить, а Beam DP справляется за 0,2 с</li>
       </ul>
     </div>
   </div>
-  <p class="note">Для n &gt; 15 эталон приближённый: лучшие точки всех методов и Beam DP с K = 200</p>
+  <p class="note">Для n &gt; 15 точного ответа нет, поэтому эталон собран из лучших точек всех методов и Beam DP с K = 200</p>
 </section>
 
 <!-- 17 -->
 <section class="slide">
   <div class="tag">Этап 8 · критический анализ · Дарья</div>
-  <h2>Где мы ограничены</h2>
+  <h2>Где наша работа упрощает реальность</h2>
   <div class="row">
-    <div class="col card"><h3>Постановка</h3><ul class="pts" style="font-size:18px"><li>только вес, без объёма груза</li><li>всё известно заранее, в жизни грузы приходят в течение дня</li></ul></div>
-    <div class="col card"><h3>Методы</h3><ul class="pts" style="font-size:18px"><li>оценка в Beam DP - эвристика без гарантии</li><li>K подобран на 15 задачах</li></ul></div>
-    <div class="col card"><h3>Эксперименты</h3><ul class="pts" style="font-size:18px"><li>данные сгенерированы нами</li><li>эталон больших ЛР6 сам содержит Beam DP - может завышать его оценку</li></ul></div>
+    <div class="col card"><h3>Постановка</h3><ul class="pts" style="font-size:18px"><li>учитываем только вес, а объём груза нет</li><li>считаем, что все грузы известны заранее, а в жизни они приходят в течение дня</li></ul></div>
+    <div class="col card"><h3>Методы</h3><ul class="pts" style="font-size:18px"><li>правило, по которому Beam DP выбирает лучшие состояния, - эвристика, гарантий нет</li><li>K подбирали всего на 15 задачах</li></ul></div>
+    <div class="col card"><h3>Эксперименты</h3><ul class="pts" style="font-size:18px"><li>все данные сгенерировали мы сами</li><li>эталон для больших задач ЛР6 частично собран из Beam DP, поэтому его оценка может быть завышена</li></ul></div>
   </div>
-  <div class="take">Что дальше: объединять фронты жадного и Beam DP, взять независимый точный решатель как эталон, добавить объём груза</div>
+  <div class="take">Что можно улучшить - объединять фронты жадного и Beam DP, взять независимый точный решатель как эталон, добавить объём груза</div>
 </section>
 
 <!-- 18 -->
@@ -407,7 +410,7 @@
   <h2 style="color:#fff">Сколько штрафа диспетчер готов принять ради ровной загрузки?</h2>
   <div class="row">
     <div class="col">
-      <div style="font-size:19px;color:#c9d6e8;margin-bottom:6px">допустимый штраф f<sub>2</sub> ≤ <b id="limVal" style="color:#fff">0</b></div>
+      <div style="font-size:19px;color:#c9d6e8;margin-bottom:6px">разрешённый штраф за опоздания f<sub>2</sub> ≤ <b id="limVal" style="color:#fff">0</b></div>
       <input type="range" id="limRange" min="0" max="25" step="5" value="0">
       <div class="big" id="pickOut" style="margin-top:18px">(2, 0, 10)</div>
       <p id="pickMsg" style="font-size:19px;color:#c9d6e8;margin-top:8px;line-height:1.4"></p>
@@ -417,7 +420,7 @@
       <div style="display:flex;gap:22px" id="pickLbl"></div>
     </div>
   </div>
-  <div class="take"><b>ЛР5:</b> 2 фуры (FFD взял бы 3). <b>ЛР6:</b> 5 компромиссов. Ровная загрузка стоит +1 фуру и 20 штрафных часов (перекос 10 → 1)</div>
+  <div class="take"><b>ЛР5</b> - хватает 2 фур (FFD взял бы 3). <b>ЛР6</b> - 5 разумных компромиссов. Ровная загрузка обходится в одну лишнюю фуру и 20 штрафных часов, зато перекос падает с 10 до 1</div>
 </section>
 
 </div>
@@ -527,15 +530,15 @@ function drawBins(binsEl, lblEl, assign, current, showLate) {
   const order = [0, 1, 2, 3, 4, 5]; let step = 0; let assign = Array(6).fill(-1);
   const msg = document.getElementById('ffdMsg');
   function run(k) {
-    assign = Array(6).fill(-1); const L = [0, 0, 0]; let text = 'Нажмите "следующий груз"';
+    assign = Array(6).fill(-1); const L = [0, 0, 0]; let text = 'Нажмите "следующий груз" и посмотрите, куда FFD кладёт грузы';
     for (let s = 0; s < k; s++) {
       const i = order[s];
       const b = L.findIndex(x => x + DEMO.w[i] <= DEMO.C);
       L[b] += DEMO.w[i]; assign[i] = b;
-      text = `Груз ${i} (вес ${DEMO.w[i]}) - в фуру ${b + 1}, загрузки ${L.join(', ')}`;
-      if (s === 1) text += '. В первой фуре осталось 2 - ни одна тройка уже не влезет';
+      text = `Груз ${i} (вес ${DEMO.w[i]}) идёт в фуру ${b + 1}, загрузки сейчас ${L.join(', ')}`;
+      if (s === 1) text += '. В первой фуре осталось место на 2, ни одна тройка туда уже не влезет';
     }
-    if (k === 6) text = '<b>3 фуры вместо 2 (+50%).</b> Оптимум: 4 + 3 + 3 в каждой из двух. При двух фурах FFD ответил бы "не влезает"';
+    if (k === 6) text = '<b>Вышло 3 фуры вместо 2 (+50%).</b> А можно было уложиться в две, 4 + 3 + 3 в каждой. Если бы фур было только две, FFD вообще ответил бы "не влезает"';
     msg.innerHTML = text;
     drawBins(document.getElementById('ffdBins'), document.getElementById('ffdLbl'), assign, k ? order[k - 1] : -1);
   }
@@ -569,7 +572,7 @@ function drawBins(binsEl, lblEl, assign, current, showLate) {
     const ok = DEMO.front.filter(([c]) => c[1] <= lim).sort((a, b) => a[0][2] - b[0][2] || a[0][0] - b[0][0]);
     const [c, a] = ok[0];
     document.getElementById('pickOut').textContent = '(' + c.join(', ') + ')';
-    document.getElementById('pickMsg').textContent = `${c[0]} фуры, штраф ${c[1]}, перекос ${c[2]} - самая ровная загрузка при таком штрафе`;
+    document.getElementById('pickMsg').textContent = `${c[0]} фуры, штраф ${c[1]}, перекос ${c[2]} - самый ровный вариант, который укладывается в этот штраф. Двигайте ползунок: чем больше штрафа разрешено, тем ровнее можно загрузить фуры`;
     drawBins(document.getElementById('pickBins'), document.getElementById('pickLbl'), a, -1, true);
   }
   r.oninput = upd; upd();
