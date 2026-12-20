@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЛР5-6. Многокритериальная упаковка контейнеров</title>
+<style>
+  :root {
+    --navy: #13294b; --ink: #1b2430; --muted: #5b6675; --line: #dde3ea; --panel: #f1f4f8;
+    --orange: #e8742a; --teal: #138a8a; --sky: #cfe0f1; --blue: #2a6fb5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0d1b33; overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center center; }
+  .slide { position: absolute; inset: 0; background: #fff; padding: 56px 72px 64px; display: none; flex-direction: column; }
+  .slide.active { display: flex; }
+  .slide.dark { background: var(--navy); color: #fff; }
+  .tag { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); font-weight: 600; margin-bottom: 14px; }
+  .dark .tag { color: #8fd3d3; }
+  h1 { font-size: 54px; line-height: 1.1; font-weight: 700; margin-bottom: 18px; }
+  h2 { font-size: 38px; line-height: 1.15; font-weight: 700; margin-bottom: 26px; color: var(--navy); }
+  .lead { font-size: 22px; color: var(--muted); margin-bottom: 26px; max-width: 980px; line-height: 1.4; }
+  .dark .lead { color: #c9d6e8; }
+  ul.pts { list-style: none; font-size: 21px; line-height: 1.45; }
+  ul.pts li { padding-left: 26px; position: relative; margin-bottom: 12px; }
+  ul.pts li::before { content: ""; position: absolute; left: 4px; top: 12px; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); }
+  .row { display: flex; gap: 32px; min-height: 0; }
+  .col { flex: 1; min-width: 0; }
+  .card { background: var(--panel); border-radius: 14px; padding: 22px 24px; }
+  .card h3 { font-size: 20px; margin-bottom: 10px; color: var(--navy); }
+  .card p, .card li { font-size: 18px; line-height: 1.45; }
+  .stat { font-size: 46px; font-weight: 700; color: var(--navy); line-height: 1.05; }
+  .stat small { font-size: 22px; font-weight: 600; }
+  .statlbl { font-size: 17px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+  table { border-collapse: collapse; font-size: 19px; width: 100%; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; padding: 8px 12px; border-bottom: 2px solid var(--line); }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .hl { color: var(--orange); font-weight: 700; }
+  .ok { color: var(--teal); font-weight: 700; }
+  .math { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 23px; line-height: 1.7; }
+  .note { font-size: 14px; color: var(--muted); margin-top: auto; padding-top: 12px; line-height: 1.4; }
+  .note a { color: var(--muted); }
+  .take { margin-top: 20px; font-size: 21px; background: var(--navy); color: #fff; border-radius: 12px; padding: 16px 22px; line-height: 1.4; }
+  .dark .take { background: #fff; color: var(--navy); }
+  .stages { columns: 2; column-gap: 48px; font-size: 19px; line-height: 1.9; color: #dfe8f3; margin-top: auto; }
+  .stages b { color: #fff; }
+  /* контейнеры */
+  .bins { display: flex; gap: 22px; align-items: flex-end; height: 260px; padding-top: 8px; }
+  .bin { width: 112px; height: 100%; position: relative; border-left: 2px solid #9aa6b5; border-right: 2px solid #9aa6b5; border-bottom: 2px solid #9aa6b5; border-radius: 0 0 6px 6px; display: flex; flex-direction: column-reverse; padding: 0 4px 3px; }
+  .bin .cap { position: absolute; left: -10px; right: -10px; top: 0; border-top: 2px dashed #9aa6b5; }
+  .box { border-radius: 4px; margin-top: 3px; display: flex; align-items: center; justify-content: center; font-size: 13px; white-space: nowrap; font-weight: 600; color: var(--navy); background: var(--sky); transition: all .25s; }
+  .box.late { background: var(--orange); color: #fff; }
+  .box.now { outline: 3px solid var(--navy); }
+  .binlbl { font-size: 14px; color: var(--muted); text-align: center; margin-top: 6px; width: 112px; }
+  .dark .binlbl { color: #c9d6e8; }
+  .dark .bin { border-color: #c9d6e8; }
+  .dark .bin .cap { border-color: #c9d6e8; }
+  button.ctl { font: inherit; font-size: 17px; border: 2px solid var(--navy); background: #fff; color: var(--navy); border-radius: 10px; padding: 8px 18px; cursor: pointer; }
+  button.ctl:hover { background: var(--panel); }
+  button.ctl.on { background: var(--navy); color: #fff; }
+  input[type=range] { width: 100%; accent-color: var(--orange); }
+  .big { font-size: 44px; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .dark .big { color: #fff; }
+  /* навигация */
+  #nav { position: fixed; bottom: 14px; right: 18px; display: flex; gap: 8px; align-items: center; color: #fff; font-size: 14px; z-index: 5; background: rgba(19,41,75,.88); border-radius: 10px; padding: 4px 6px 4px 12px; }
+  #nav button { font: inherit; background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 8px; width: 38px; height: 34px; cursor: pointer; font-size: 18px; }
+  #nav button:hover { background: rgba(255,255,255,.25); }
+  #bar { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--orange); transition: width .2s; z-index: 5; }
+  .num-badge { position: absolute; right: 30px; bottom: 22px; font-size: 13px; color: #9aa6b5; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide dark">
+  <div class="tag">ЛР5-6 · вариант 2 · многокритериальная упаковка контейнеров</div>
+  <h1>Как отправить 6 грузов<br>на 3 фурах?</h1>
+  <p class="lead">Меньше фур, никто не опаздывает, фуры загружены ровно - всё сразу не получается. Разбираемся, чем за что приходится платить и как это быстро посчитать</p>
+  <div class="stages">
+    <div><b>1</b> Постановка - Сергей</div>
+    <div><b>2</b> Данные - Тимофей</div>
+    <div><b>3</b> Критерии и Парето - Полина</div>
+    <div><b>4</b> Перебор и точное DP - Сергей</div>
+    <div><b>5</b> Безопасное отсечение - Полина</div>
+    <div><b>6</b> Жадный алгоритм и Beam DP - Роман</div>
+    <div><b>7</b> Эксперименты - Дарья</div>
+    <div><b>8</b> Критический анализ - Дарья</div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="tag">Этап 1 · постановка · Сергей</div>
+  <h2>Шесть грузов, три фуры по 10 единиц веса</h2>
+  <div class="row">
+    <div class="col">
+      <table>
+        <tr><th>груз</th><th class="num">вес w</th><th class="num">приоритет p</th><th class="num">срок d, ч</th></tr>
+        <tr><td>0</td><td class="num">4</td><td class="num">1</td><td class="num">20</td></tr>
+        <tr><td>1</td><td class="num">4</td><td class="num">1</td><td class="num">15</td></tr>
+        <tr><td>2</td><td class="num">3</td><td class="num">3</td><td class="num">10</td></tr>
+        <tr><td>3</td><td class="num">3</td><td class="num">2</td><td class="num">15</td></tr>
+        <tr><td>4</td><td class="num">3</td><td class="num">1</td><td class="num">25</td></tr>
+        <tr><td>5</td><td class="num">3</td><td class="num">2</td><td class="num">25</td></tr>
+      </table>
+      <p class="note" style="margin-top:14px">Фуры уходят в 10, 20 и 30 ч. Сумма весов 20 - ровно две фуры. Этот пример общий для всей команды</p>
+    </div>
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card"><h3>f<sub>1</sub> - меньше фур</h3><p>число занятых контейнеров</p></div>
+      <div class="card"><h3>f<sub>2</sub> - не опаздывать</h3><p>часы опоздания × приоритет груза</p></div>
+      <div class="card"><h3>f<sub>3</sub> - грузить ровно</h3><p>самая загруженная фура минус самая пустая</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="tag">Этап 1 · постановка · Сергей</div>
+  <h2>Математическая постановка</h2>
+  <div class="row">
+    <div class="col card">
+      <h3>Переменные и ограничения</h3>
+      <div class="math">
+        x<sub>ib</sub> ∈ {0, 1} - груз i в контейнере b<br>
+        Σ<sub>b</sub> x<sub>ib</sub> = 1 - каждый груз ровно в одном<br>
+        Σ<sub>i</sub> w<sub>i</sub> x<sub>ib</sub> ≤ C · y<sub>b</sub> - без перегруза<br>
+        y<sub>b</sub> ∈ {0, 1}, b = 1 … B - не больше B фур
+      </div>
+    </div>
+    <div class="col card">
+      <h3>Критерии (все минимизируем)</h3>
+      <div class="math">
+        f<sub>1</sub> = Σ<sub>b</sub> y<sub>b</sub><br>
+        f<sub>2</sub> = Σ<sub>i,b</sub> p<sub>i</sub> · max(0, t<sub>b</sub> − d<sub>i</sub>) · x<sub>ib</sub><br>
+        f<sub>3</sub> = max<sub>b</sub> L<sub>b</sub> − min<sub>b</sub> L<sub>b</sub>
+      </div>
+    </div>
+  </div>
+  <div class="take"><b>ЛР5</b> - min f<sub>1</sub>, фуры одинаковые, B до 5. <b>ЛР6</b> - все три сразу: ответ не одно решение, а Парето-фронт</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="tag">Этап 1 · постановка · Сергей</div>
+  <h2>В реальной логистике задача огромная</h2>
+  <div class="row" style="flex:0 0 auto">
+    <div class="col"><div class="stat">55 <small>млн</small></div><div class="statlbl">контейнеров (TEU) прошло через порт Шанхая за 2025 год, около 150 тыс. в сутки</div></div>
+    <div class="col"><div class="stat">6,8 <small>млн</small></div><div class="statlbl">заказов Ozon в сутки (2,48 млрд за 2025 год)</div></div>
+    <div class="col"><div class="stat">&lt; 0,4 <small>с</small></div><div class="statlbl">на решение по одной посылке: сортер обрабатывает до 10 тыс. в час</div></div>
+    <div class="col"><div class="stat">33</div><div class="statlbl">паллеты в одной еврофуре (20 т, 82-92 м³)</div></div>
+  </div>
+  <div class="take">Реальные задачи - сотни грузов и десятки фур, а на расчёт секунды. Точные методы у нас - эталон на малых задачах, в жизни работают приближённые</div>
+  <p class="note">Источники: <a href="https://english.shanghai.gov.cn/en-ShanghaiinNumbers/20260205/b19d86fb23684b58b53b94cb604ff2d5.html">Shanghai gov</a> · <a href="https://www.retail.ru/news/ozon-dovel-dolyu-pererabotki-otkhodov-na-skladakh-do-81-27-aprelya-2026-277195/">Retail.ru</a> · <a href="https://rg.ru/2026/03/18/rossijskij-marketplejs-vnedriaet-unikalnoe-sortirovochnoe-oborudovanie-v-logistike.html">РГ</a> · <a href="https://lardi-trans.by/en/20-ton/">Lardi-Trans</a>. Подробно - 01, п. 1</p>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="tag">Этап 1 · постановка · Сергей</div>
+  <h2>Задача дискретная и NP-трудная</h2>
+  <ul class="pts">
+    <li><b>Дискретная и невыпуклая</b> - груз не разрежешь, методы первой половины курса не подходят</li>
+    <li><b>B<sup>n</sup> вариантов раскладки</b> - каждый груз в один из B контейнеров</li>
+    <li><b>NP-трудна уже при двух фурах:</b> "влезут ли грузы в две фуры по S" - это задача о разбиении</li>
+    <li>Значит, быстрого точного алгоритма нет. Есть точный, но медленный, и быстрый, но неточный</li>
+  </ul>
+  <div class="take">Поэтому в работе два семейства: точные методы (перебор, DP) и приближённые (жадный, Beam DP)</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="tag">Этап 2 · данные · Тимофей</div>
+  <h2>Один пример и 269 задач для всех</h2>
+  <div class="row">
+    <div class="col">
+      <table>
+        <tr><th>набор</th><th class="num">задач</th><th>n</th><th>B</th><th>зачем</th></tr>
+        <tr><td>lr5_small</td><td class="num">55</td><td>8-15</td><td>2, 3, 5</td><td>оптимум известен</td></tr>
+        <tr><td>lr5_tight</td><td class="num">45</td><td>10-15</td><td>2, 3, 5</td><td>плотно, жадному трудно</td></tr>
+        <tr><td>lr5_large</td><td class="num">24</td><td>30-100</td><td>5</td><td>точные не тянут</td></tr>
+        <tr><td>lr6_exact</td><td class="num">100</td><td>8-15</td><td>2</td><td>как в условии</td></tr>
+        <tr><td>lr6_medium</td><td class="num">18</td><td>12-18</td><td>3</td><td>на границе точного</td></tr>
+        <tr><td>lr6_large</td><td class="num">27</td><td>30-80</td><td>5</td><td>только приближённые</td></tr>
+      </table>
+    </div>
+    <div class="col" style="flex:.7">
+      <ul class="pts">
+        <li>демо-пример и его точный фронт - общий эталон команды</li>
+        <li>сценарии: обычный, плотный, свободный, срочный, тяжёлый</li>
+        <li>задачи подобраны так, чтобы f<sub>1</sub> не всегда был равен B</li>
+        <li>разрешимость каждой задачи проверена</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="tag">Этап 3 · критерии и Парето · Полина</div>
+  <h2>Критерии спорят друг с другом</h2>
+  <div class="row" style="flex:0 0 auto">
+    <div class="col">
+      <table>
+        <tr><th>вариант</th><th>загрузки</th><th class="num">f<sub>1</sub></th><th class="num">f<sub>2</sub></th><th class="num">f<sub>3</sub></th></tr>
+        <tr><td>A - всё в две фуры</td><td>10, 10, 0</td><td class="num ok">2</td><td class="num ok">0</td><td class="num hl">10</td></tr>
+        <tr><td>B - груз 4 в третью</td><td>10, 7, 3</td><td class="num hl">3</td><td class="num hl">5</td><td class="num ok">7</td></tr>
+        <tr><td>C - B, но грузы 0 и 1 поменяли</td><td>10, 7, 3</td><td class="num">3</td><td class="num">10</td><td class="num">7</td></tr>
+        <tr><td>D - A, но грузы 0 и 1 поменяли</td><td>10, 10, 0</td><td class="num">2</td><td class="num">5</td><td class="num">10</td></tr>
+      </table>
+    </div>
+  </div>
+  <ul class="pts" style="margin-top:26px">
+    <li><b>A и B нельзя сравнить:</b> A лучше по фурам и опозданиям, B - по ровности</li>
+    <li><b>A доминирует D, B доминирует C:</b> не хуже по всем критериям и лучше хотя бы по одному</li>
+  </ul>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="tag">Этап 3 · критерии и Парето · Полина</div>
+  <h2>Из 729 раскладок - 5 разумных компромиссов</h2>
+  <div class="row">
+    <div class="col" style="flex:.8">
+      <table>
+        <tr><td>всех раскладок 3<sup>6</sup></td><td class="num"><b>729</b></td></tr>
+        <tr><td>допустимых (без перегруза)</td><td class="num"><b>414</b></td></tr>
+        <tr><td>недоминируемых</td><td class="num"><b>10</b></td></tr>
+        <tr><td>разных точек фронта</td><td class="num hl">5</td></tr>
+      </table>
+      <p class="lead" style="font-size:19px;margin-top:22px">Остальные 409 раскладок хуже какой-то из этих по всем критериям сразу - их можно не показывать диспетчеру</p>
+    </div>
+    <div class="col"><svg id="frontSvg" viewBox="0 0 560 360" width="100%"></svg></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="tag">Этап 4 · перебор и точное DP · Сергей</div>
+  <h2>Что мешает перебирать дальше</h2>
+  <p class="lead">Каждый новый груз умножает число раскладок на B. Перебор проверяет одну раскладку примерно за 0,7 мкс</p>
+  <div class="row" style="align-items:flex-start">
+    <div class="col">
+      <div style="font-size:18px;color:var(--muted);margin-bottom:6px">грузов n = <b id="nVal" style="color:var(--navy)">6</b></div>
+      <input type="range" id="nRange" min="1" max="120" value="6">
+      <div style="display:flex;gap:10px;margin-top:18px" id="bBtns">
+        <button class="ctl" data-b="2">B = 2</button><button class="ctl on" data-b="3">B = 3</button>
+        <button class="ctl" data-b="5">B = 5</button><button class="ctl" data-b="10">B = 10</button>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+        <button class="ctl" data-preset="6,3">демо-пример</button>
+        <button class="ctl" data-preset="15,2">условие ЛР6</button>
+        <button class="ctl" data-preset="66,2">2 фуры × 33 паллеты</button>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card"><div class="statlbl">раскладок B<sup>n</sup></div><div class="big" id="varOut">729</div></div>
+      <div class="card" style="margin-top:14px"><div class="statlbl">перебор будет считать</div><div class="big" id="timeOut">0,5 мс</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="tag">Этап 4 · перебор и точное DP · Сергей</div>
+  <h2>DP: одинаковые загрузки - одно состояние</h2>
+  <p class="lead">Что можно сделать с остальными грузами, зависит только от загрузок фур, а не от того, какой груз где лежит. Такие раскладки склеиваем: на демо-примере <b>729 раскладок → 27 состояний</b></p>
+  <div class="row">
+    <div class="col card">
+      <h3>DP по маскам (как в условии)</h3>
+      <p>Состояние - множество уже разложенных грузов. 2<sup>n</sup> масок, время n · 2<sup>n</sup>. <b>От величины весов не зависит</b></p>
+    </div>
+    <div class="col card">
+      <h3>Послойное DP</h3>
+      <p>Грузы по порядку, состояние - (номер груза, загрузки). Маска сворачивается в номер шага. Состояний ≤ n · (C+1)<sup>B−1</sup> - <b>растёт с весами</b></p>
+    </div>
+  </div>
+  <div class="math" style="margin-top:18px;font-size:21px">F(i, L) = min<sub>b: L<sub>b</sub>+w ≤ C</sub> F(i+1, L + w<sub>i+1</sub>e<sub>b</sub>),&nbsp;&nbsp; F(n, L) = число непустых L<sub>b</sub></div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="tag">Этап 4 · перебор и точное DP · Сергей</div>
+  <h2>Насколько DP быстрее перебора</h2>
+  <div class="row" style="flex:0 0 auto">
+    <div class="col"><div class="stat">−94%</div><div class="statlbl">время ЛР5 против перебора, 50 задач, где перебор успевает</div></div>
+    <div class="col"><div class="stat">−98,7%</div><div class="statlbl">время ЛР6 против перебора, 100 задач из условия (n ≤ 15, B = 2)</div></div>
+    <div class="col"><div class="stat">3-5×</div><div class="statlbl">DP по маскам быстрее послойного, когда веса крупные и B = 5</div></div>
+  </div>
+  <ul class="pts" style="margin-top:34px">
+    <li>оба DP совпали с перебором на всех проверочных задачах</li>
+    <li>у них противоположные слабые места: маски упираются в 2<sup>n</sup>, послойное - в величину весов</li>
+  </ul>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="tag">Этап 5 · безопасное отсечение · Полина</div>
+  <h2>Что можно выбрасывать, а что нельзя</h2>
+  <div class="row">
+    <div class="col card">
+      <h3 class="ok">Можно: одинаковые загрузки</h3>
+      <p>B = [1, 0] и C = [0, 1]: загрузки (4, 4, 0) у обоих, штраф 0 и 5. Любое продолжение подходит обоим - оставляем меньший штраф. Так работает DP в ЛР6</p>
+    </div>
+    <div class="col card">
+      <h3 class="hl">Нельзя: разные загрузки</h3>
+      <p>P (2, 5, 7) доминирует Q (2, 5, 8). Но в P у первой фуры свободно 3, а у Q - 7. Если выбросить Q, теряется точка фронта (3, 10, 6): у P продолжение даёт 7 + 3 + 3 = 13 &gt; 10</p>
+    </div>
+  </div>
+  <div class="take">Сравнивать по Парето можно только раскладки с одинаковыми загрузками. Разные - только в самом конце</div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="tag">Этап 6 · жадный и Beam DP · Роман</div>
+  <h2>FFD: решает один раз и не пересматривает</h2>
+  <div class="row">
+    <div class="col" style="flex:.9">
+      <ul class="pts">
+        <li>сортирует грузы по убыванию веса, каждый кладёт в первую фуру, где влезает</li>
+        <li><b>жадность:</b> дозаполняет уже открытую фуру прямо сейчас и не смотрит вперёд</li>
+        <li>O(n log n + nB) - одна ветка из B<sup>n</sup></li>
+      </ul>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="ctl" id="ffdNext">следующий груз →</button><button class="ctl" id="ffdReset">сначала</button>
+      </div>
+      <p id="ffdMsg" style="font-size:19px;margin-top:14px;min-height:56px;line-height:1.4"></p>
+    </div>
+    <div class="col">
+      <div class="bins" id="ffdBins"></div>
+      <div style="display:flex;gap:22px" id="ffdLbl"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <div class="tag">Этап 6 · жадный и Beam DP · Роман</div>
+  <h2>Beam DP: хранить K лучших состояний</h2>
+  <div class="row">
+    <div class="col card">
+      <h3>Как работает</h3>
+      <p>Те же слои, что в точном DP, но после каждого груза оставляем K состояний: меньше открытых фур, плотнее загрузка. Остальные удаляем навсегда</p>
+      <p style="margin-top:10px">K = 1 - это путь FFD: удаляется (4, 4, 0), ответ 3 фуры. <b>K = 2</b> - (4, 4, 0) выживает, ответ (10, 10, 0) - оптимум</p>
+    </div>
+    <div class="col card">
+      <h3>Какой K брать</h3>
+      <p>ЛР5, 15 плотных задач: при B ≤ 3 хватает K = 10, при B = 5 - только <b>K = 500</b>. Это 6 мс против 200+ мс у точного DP</p>
+      <p style="margin-top:10px">ЛР6: <b>K = 30</b> находит 80% точек точного фронта</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <div class="tag">Этап 7 · эксперименты · Дарья</div>
+  <h2>ЛР5: Beam DP нашёл оптимум везде</h2>
+  <table>
+    <tr><th>набор</th><th class="num">FFD: оптимум</th><th class="num">FFD: ошибка</th><th class="num">Beam DP: оптимум</th><th class="num">Beam DP: время</th><th class="num">точное DP</th></tr>
+    <tr><td>lr5_small, 55</td><td class="num">100%</td><td class="num">0%</td><td class="num ok">100%</td><td class="num">4 мс</td><td class="num">57 мс</td></tr>
+    <tr><td>lr5_tight, 45</td><td class="num hl">53%</td><td class="num hl">+13,8%</td><td class="num ok">100%</td><td class="num">4 мс</td><td class="num">68 мс</td></tr>
+    <tr><td>lr5_large, 24</td><td class="num">96%</td><td class="num">+1%</td><td class="num ok">100%</td><td class="num">81 мс</td><td class="num">-</td></tr>
+  </table>
+  <ul class="pts" style="margin-top:24px">
+    <li>на плотных задачах FFD в 7 из 45 случаев говорит "не влезает", хотя решение есть</li>
+    <li>на больших задачах Beam DP попал в нижнюю оценку ⌈Σw / C⌉ - значит, это доказанный оптимум</li>
+  </ul>
+  <p class="note">Одни и те же 124 задачи для всех методов, время - медиана трёх запусков</p>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <div class="tag">Этап 7 · эксперименты · Дарья</div>
+  <h2>ЛР6: Beam DP держит фронт, жадный - только края</h2>
+  <div class="row">
+    <div class="col">
+      <div class="statlbl" style="margin-bottom:10px">HV - какую часть "хороших" решений закрывает фронт, доля от эталона</div>
+      <div id="hvBars"></div>
+    </div>
+    <div class="col" style="flex:.8">
+      <ul class="pts">
+        <li>жадный находит лишь 2-13% точек эталона</li>
+        <li>Beam DP при B = 3: <b>13 мс</b> против <b>3,3 с</b> у точного DP</li>
+        <li>при B = 5, n до 80 точное DP не запустить, Beam DP - 0,2 с</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Для n &gt; 15 эталон приближённый: лучшие точки всех методов и Beam DP с K = 200</p>
+</section>
+
+<!-- 17 -->
+<section class="slide">
+  <div class="tag">Этап 8 · критический анализ · Дарья</div>
+  <h2>Где мы ограничены</h2>
+  <div class="row">
+    <div class="col card"><h3>Постановка</h3><ul class="pts" style="font-size:18px"><li>только вес, без объёма груза</li><li>всё известно заранее, в жизни грузы приходят в течение дня</li></ul></div>
+    <div class="col card"><h3>Методы</h3><ul class="pts" style="font-size:18px"><li>оценка в Beam DP - эвристика без гарантии</li><li>K подобран на 15 задачах</li></ul></div>
+    <div class="col card"><h3>Эксперименты</h3><ul class="pts" style="font-size:18px"><li>данные сгенерированы нами</li><li>эталон больших ЛР6 сам содержит Beam DP - может завышать его оценку</li></ul></div>
+  </div>
+  <div class="take">Что дальше: объединять фронты жадного и Beam DP, взять независимый точный решатель как эталон, добавить объём груза</div>
+</section>
+
+<!-- 18 -->
+<section class="slide dark">
+  <div class="tag">Наше решение</div>
+  <h2 style="color:#fff">Сколько штрафа диспетчер готов принять ради ровной загрузки?</h2>
+  <div class="row">
+    <div class="col">
+      <div style="font-size:19px;color:#c9d6e8;margin-bottom:6px">допустимый штраф f<sub>2</sub> ≤ <b id="limVal" style="color:#fff">0</b></div>
+      <input type="range" id="limRange" min="0" max="25" step="5" value="0">
+      <div class="big" id="pickOut" style="margin-top:18px">(2, 0, 10)</div>
+      <p id="pickMsg" style="font-size:19px;color:#c9d6e8;margin-top:8px;line-height:1.4"></p>
+    </div>
+    <div class="col">
+      <div class="bins" id="pickBins"></div>
+      <div style="display:flex;gap:22px" id="pickLbl"></div>
+    </div>
+  </div>
+  <div class="take"><b>ЛР5:</b> 2 фуры (FFD взял бы 3). <b>ЛР6:</b> 5 компромиссов. Ровная загрузка стоит +1 фуру и 20 штрафных часов (перекос 10 → 1)</div>
+</section>
+
+</div>
+<div id="nav"><span id="cnt"></span><button id="prev" aria-label="назад">‹</button><button id="next" aria-label="вперёд">›</button></div>
+<div id="bar"></div>
+
+<script>
+const DEMO = {w:[4,4,3,3,3,3], p:[1,1,3,2,1,2], d:[20,15,10,15,25,25], C:10, t:[10,20,30],
+  front:[[[2,0,10],[1,0,0,0,1,1]],[[3,5,7],[1,0,0,0,2,1]],[[3,10,6],[2,0,0,0,1,1]],[[3,15,5],[1,2,0,0,0,1]],[[3,20,1],[1,2,0,0,2,1]]]};
+
+/* --- навигация --- */
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle('active', k === cur));
+  document.getElementById('cnt').textContent = (cur + 1) + ' / ' + slides.length;
+  document.getElementById('bar').style.width = ((cur + 1) / slides.length * 100) + '%';
+  if (location.hash !== '#' + (cur + 1)) history.replaceState(null, '', '#' + (cur + 1));
+}
+document.getElementById('prev').onclick = () => show(cur - 1);
+document.getElementById('next').onclick = () => show(cur + 1);
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  if (e.key === 'Home') show(0);
+  if (e.key === 'End') show(slides.length - 1);
+});
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  document.getElementById('stage').style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener('resize', fit); fit();
+show((parseInt(location.hash.slice(1)) || 1) - 1);
+
+/* --- контейнеры --- */
+function drawBins(binsEl, lblEl, assign, current, showLate) {
+  binsEl.innerHTML = ''; lblEl.innerHTML = '';
+  for (let b = 0; b < 3; b++) {
+    const bin = document.createElement('div'); bin.className = 'bin';
+    bin.innerHTML = '<div class="cap"></div>';
+    assign.forEach((bb, i) => {
+      if (bb !== b) return;
+      const late = showLate && DEMO.t[b] > DEMO.d[i];
+      const box = document.createElement('div');
+      box.className = 'box' + (late ? ' late' : '') + (i === current ? ' now' : '');
+      box.style.height = (DEMO.w[i] / DEMO.C * 236) + 'px';
+      box.textContent = 'груз ' + i + (late ? ' · +' + (DEMO.t[b] - DEMO.d[i]) + ' ч' : '');
+      bin.appendChild(box);
+    });
+    binsEl.appendChild(bin);
+    const l = document.createElement('div'); l.className = 'binlbl'; l.textContent = 'уходит в ' + DEMO.t[b];
+    lblEl.appendChild(l);
+  }
+}
+
+/* --- фронт (слайд 8) --- */
+(function () {
+  const svg = document.getElementById('frontSvg'), ns = 'http://www.w3.org/2000/svg';
+  const X = v => 60 + v / 25 * 460, Y = v => 310 - v / 11 * 280;
+  const el = (n, a, txt) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; svg.appendChild(e); return e; };
+  [0, 5, 10, 15, 20, 25].forEach(v => { el('line', {x1: X(v), x2: X(v), y1: 30, y2: 310, stroke: '#eef1f5'}); el('text', {x: X(v), y: 332, 'text-anchor': 'middle', 'font-size': 14, fill: '#5b6675'}, v); });
+  [0, 5, 10].forEach(v => el('text', {x: 48, y: Y(v) + 5, 'text-anchor': 'end', 'font-size': 14, fill: '#5b6675'}, v));
+  el('line', {x1: 60, x2: 520, y1: 310, y2: 310, stroke: '#9aa6b5'});
+  el('text', {x: 290, y: 356, 'text-anchor': 'middle', 'font-size': 15, fill: '#5b6675'}, 'f2 - штраф за опоздание');
+  el('text', {x: 16, y: 170, 'font-size': 15, fill: '#5b6675', transform: 'rotate(-90 16 170)', 'text-anchor': 'middle'}, 'f3 - перекос');
+  DEMO.front.forEach(([c]) => {
+    el('circle', {cx: X(c[1]), cy: Y(c[2]), r: 9, fill: c[0] === 2 ? '#e8742a' : '#13294b', stroke: '#fff', 'stroke-width': 2});
+    el('text', {x: X(c[1]) + 12, y: Y(c[2]) - 10, 'font-size': 15, fill: '#1b2430'}, '(' + c.join(', ') + ')');
+  });
+  el('circle', {cx: 360, cy: 30, r: 7, fill: '#e8742a'}); el('text', {x: 372, y: 35, 'font-size': 14, fill: '#5b6675'}, '2 фуры');
+  el('circle', {cx: 440, cy: 30, r: 7, fill: '#13294b'}); el('text', {x: 452, y: 35, 'font-size': 14, fill: '#5b6675'}, '3 фуры');
+})();
+
+/* --- что мешает перебирать (слайд 9) --- */
+(function () {
+  let B = 3; const SEC = 0.7e-6;
+  const nR = document.getElementById('nRange');
+  function fmt(log10) { if (log10 < 6) return Math.round(10 ** log10).toLocaleString('ru-RU'); return '10^' + log10.toFixed(1).replace('.', ','); }
+  function human(log10s) {
+    const units = [['лет', 365 * 86400], ['дней', 86400], ['ч', 3600], ['мин', 60], ['с', 1]];
+    if (log10s < 0) { const ms = 10 ** log10s * 1000; return (ms < 1 ? ms.toFixed(2) : ms.toFixed(0)).replace('.', ',') + ' мс'; }
+    for (const [u, sz] of units) {
+      const l = log10s - Math.log10(sz);
+      if (l >= 0) {
+        if (u === 'лет' && l > 4) return '~10^' + l.toFixed(0) + ' лет' + (l > 10.14 ? ' - дольше жизни Вселенной' : '');
+        return Math.round(10 ** l).toLocaleString('ru-RU') + ' ' + u;
+      }
+    }
+  }
+  function upd() {
+    const n = +nR.value, lv = n * Math.log10(B);
+    document.getElementById('nVal').textContent = n;
+    document.getElementById('varOut').textContent = fmt(lv);
+    document.getElementById('timeOut').textContent = human(lv + Math.log10(SEC));
+    document.querySelectorAll('#bBtns button').forEach(b => b.classList.toggle('on', +b.dataset.b === B));
+  }
+  nR.oninput = upd;
+  document.querySelectorAll('#bBtns button').forEach(b => b.onclick = () => { B = +b.dataset.b; upd(); });
+  document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { const [n, bb] = b.dataset.preset.split(','); nR.value = n; B = +bb; upd(); });
+  upd();
+})();
+
+/* --- FFD по шагам (слайд 13) --- */
+(function () {
+  const order = [0, 1, 2, 3, 4, 5]; let step = 0; let assign = Array(6).fill(-1);
+  const msg = document.getElementById('ffdMsg');
+  function run(k) {
+    assign = Array(6).fill(-1); const L = [0, 0, 0]; let text = 'Нажмите "следующий груз"';
+    for (let s = 0; s < k; s++) {
+      const i = order[s];
+      const b = L.findIndex(x => x + DEMO.w[i] <= DEMO.C);
+      L[b] += DEMO.w[i]; assign[i] = b;
+      text = `Груз ${i} (вес ${DEMO.w[i]}) - в фуру ${b + 1}, загрузки ${L.join(', ')}`;
+      if (s === 1) text += '. В первой фуре осталось 2 - ни одна тройка уже не влезет';
+    }
+    if (k === 6) text = '<b>3 фуры вместо 2 (+50%).</b> Оптимум: 4 + 3 + 3 в каждой из двух. При двух фурах FFD ответил бы "не влезает"';
+    msg.innerHTML = text;
+    drawBins(document.getElementById('ffdBins'), document.getElementById('ffdLbl'), assign, k ? order[k - 1] : -1);
+  }
+  document.getElementById('ffdNext').onclick = () => { if (step < 6) step++; run(step); };
+  document.getElementById('ffdReset').onclick = () => { step = 0; run(0); };
+  run(0);
+})();
+
+/* --- HV (слайд 16) --- */
+(function () {
+  const data = [['lr6_exact', .69, 1.00], ['lr6_medium', .54, .93], ['lr6_large', .48, .85]];
+  const box = document.getElementById('hvBars');
+  box.innerHTML = data.map(([s, g, b]) => `
+    <div style="margin-bottom:16px">
+      <div style="font-size:16px;color:#5b6675;margin-bottom:4px">${s}</div>
+      ${[['жадный', g, '#e8742a'], ['Beam DP', b, '#138a8a']].map(([n, v, c]) => `
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+          <div style="width:84px;font-size:15px">${n}</div>
+          <div style="height:22px;width:${v * 380}px;background:${c};border-radius:4px"></div>
+          <div style="font-size:16px;font-weight:700">${v.toFixed(2).replace('.', ',')}</div>
+        </div>`).join('')}
+    </div>`).join('');
+})();
+
+/* --- выбор диспетчера (слайд 18) --- */
+(function () {
+  const r = document.getElementById('limRange');
+  function upd() {
+    const lim = +r.value;
+    document.getElementById('limVal').textContent = lim;
+    const ok = DEMO.front.filter(([c]) => c[1] <= lim).sort((a, b) => a[0][2] - b[0][2] || a[0][0] - b[0][0]);
+    const [c, a] = ok[0];
+    document.getElementById('pickOut').textContent = '(' + c.join(', ') + ')';
+    document.getElementById('pickMsg').textContent = `${c[0]} фуры, штраф ${c[1]}, перекос ${c[2]} - самая ровная загрузка при таком штрафе`;
+    drawBins(document.getElementById('pickBins'), document.getElementById('pickLbl'), a, -1, true);
+  }
+  r.oninput = upd; upd();
+})();
+</script>
+</body>
+</html>
