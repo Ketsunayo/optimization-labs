@@ -87,7 +87,6 @@
     <div><b>5</b> Безопасное отсечение - Полина</div>
     <div><b>6</b> Жадный алгоритм и Beam DP - Роман</div>
     <div><b>7</b> Эксперименты - Дарья</div>
-    <div><b>8</b> Критический анализ - Дарья</div>
   </div>
 </section>
 
@@ -358,53 +357,33 @@
 <!-- 15 -->
 <section class="slide">
   <div class="tag">Этап 7 · эксперименты · Дарья</div>
-  <h2>ЛР5: Beam DP всегда нашёл оптимум, FFD - нет</h2>
+  <h2>ЛР5. Как часто удавалось обойтись минимумом фур?</h2>
   <table>
-    <tr><th>набор</th><th class="num">FFD: оптимум</th><th class="num">FFD: ошибка</th><th class="num">Beam DP: оптимум</th><th class="num">Beam DP: время</th><th class="num">точное DP</th></tr>
-    <tr><td>lr5_small, 55</td><td class="num">100%</td><td class="num">0%</td><td class="num ok">100%</td><td class="num">4 мс</td><td class="num">57 мс</td></tr>
-    <tr><td>lr5_tight, 45</td><td class="num hl">53%</td><td class="num hl">+13,8%</td><td class="num ok">100%</td><td class="num">4 мс</td><td class="num">68 мс</td></tr>
-    <tr><td>lr5_large, 24</td><td class="num">96%</td><td class="num">+1%</td><td class="num ok">100%</td><td class="num">81 мс</td><td class="num">-</td></tr>
+    <tr><th>Задачи</th><th class="num">Жадный алгоритм FFD</th><th class="num">Beam DP</th></tr>
+    <tr><td>Обычные</td><td class="num">55 из 55</td><td class="num ok">55 из 55</td></tr>
+    <tr><td>С плотной загрузкой</td><td class="num hl">24 из 45</td><td class="num ok">45 из 45</td></tr>
+    <tr><td>Большие</td><td class="num">23 из 24</td><td class="num ok">24 из 24</td></tr>
   </table>
-  <ul class="pts" style="margin-top:24px">
-    <li>на плотных задачах FFD в 7 случаях из 45 говорит "не влезает", хотя разложить грузы можно</li>
-    <li>большие задачи точно не проверить, но Beam DP каждый раз выходил на нижнюю границу ⌈Σw / C⌉ - меньше фур просто не бывает, значит это оптимум</li>
-  </ul>
-  <p class="note">Все методы запускались на одних и тех же 124 задачах, время - медиана трёх запусков</p>
+  <p style="margin-top:25px">При плотной загрузке FFD в 14 случаях использовал лишние фуры, а ещё в 7 случаях не смог разместить все грузы.</p>
+  <div class="take">Beam DP нашёл минимальное число фур во всех 124 задачах нашей выборки.</div>
 </section>
 
 <!-- 16 -->
 <section class="slide">
   <div class="tag">Этап 7 · эксперименты · Дарья</div>
-  <h2>ЛР6: Beam DP находит почти весь фронт, жадный - только крайние точки</h2>
-  <div class="row">
-    <div class="col">
-      <div class="statlbl" style="margin-bottom:10px">HV (гиперобъём) - насколько хорошо найденные решения покрывают фронт, 1 = как у эталона</div>
-      <div id="hvBars"></div>
-    </div>
-    <div class="col" style="flex:.8">
-      <ul class="pts">
-        <li>жадный находит всего 2-13% точек эталона, в основном крайние варианты</li>
-        <li>при B = 3 Beam DP считает <b>13 мс</b>, а точное DP - <b>3,3 с</b></li>
-        <li>при B = 5 и n до 80 точное DP уже не запустить, а Beam DP справляется за 0,2 с</li>
-      </ul>
-    </div>
+  <h2>ЛР6. Какой метод даёт диспетчеру больше вариантов?</h2>
+  <p>На 100 задачах с двумя фурами сравнили ответы с точным решением. Для каждого варианта учитывали число фур, опоздание и разницу загрузок.</p>
+  <div style="margin:28px 0">
+    <div class="statlbl">Какую долю вариантов точного фронта нашли в среднем</div>
+    <div style="margin-top:18px">Жадный алгоритм · <b>13%</b></div>
+    <div style="background:#edf1f5;border-radius:5px"><div style="height:24px;width:13%;background:#e8742a;border-radius:5px"></div></div>
+    <div style="margin-top:16px">Beam DP · <b>87%</b></div>
+    <div style="background:#edf1f5;border-radius:5px"><div style="height:24px;width:87%;background:#138a8a;border-radius:5px"></div></div>
   </div>
-  <p class="note">Для n &gt; 15 точного ответа нет, поэтому эталон собран из лучших точек всех методов и Beam DP с K = 200</p>
+  <div class="take">Жадный алгоритм быстрее. Beam DP даёт больше вариантов, когда нужно выбрать между меньшим штрафом и более ровной загрузкой.</div>
 </section>
 
 <!-- 17 -->
-<section class="slide">
-  <div class="tag">Этап 8 · критический анализ · Дарья</div>
-  <h2>Где наша работа упрощает реальность</h2>
-  <div class="row">
-    <div class="col card"><h3>Постановка</h3><ul class="pts" style="font-size:18px"><li>учитываем только вес, а объём груза нет</li><li>считаем, что все грузы известны заранее, а в жизни они приходят в течение дня</li></ul></div>
-    <div class="col card"><h3>Методы</h3><ul class="pts" style="font-size:18px"><li>правило, по которому Beam DP выбирает лучшие состояния, - эвристика, гарантий нет</li><li>K подбирали всего на 15 задачах</li></ul></div>
-    <div class="col card"><h3>Эксперименты</h3><ul class="pts" style="font-size:18px"><li>все данные сгенерировали мы сами</li><li>эталон для больших задач ЛР6 частично собран из Beam DP, поэтому его оценка может быть завышена</li></ul></div>
-  </div>
-  <div class="take">Что можно улучшить - объединять фронты жадного и Beam DP, взять независимый точный решатель как эталон, добавить объём груза</div>
-</section>
-
-<!-- 18 -->
 <section class="slide dark">
   <div class="tag">Наше решение</div>
   <h2 style="color:#fff">Сколько штрафа диспетчер готов принять ради ровной загрузки?</h2>
@@ -547,23 +526,7 @@ function drawBins(binsEl, lblEl, assign, current, showLate) {
   run(0);
 })();
 
-/* --- HV (слайд 16) --- */
-(function () {
-  const data = [['lr6_exact', .69, 1.00], ['lr6_medium', .54, .93], ['lr6_large', .48, .85]];
-  const box = document.getElementById('hvBars');
-  box.innerHTML = data.map(([s, g, b]) => `
-    <div style="margin-bottom:16px">
-      <div style="font-size:16px;color:#5b6675;margin-bottom:4px">${s}</div>
-      ${[['жадный', g, '#e8742a'], ['Beam DP', b, '#138a8a']].map(([n, v, c]) => `
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
-          <div style="width:84px;font-size:15px">${n}</div>
-          <div style="height:22px;width:${v * 380}px;background:${c};border-radius:4px"></div>
-          <div style="font-size:16px;font-weight:700">${v.toFixed(2).replace('.', ',')}</div>
-        </div>`).join('')}
-    </div>`).join('');
-})();
-
-/* --- выбор диспетчера (слайд 18) --- */
+/* --- выбор диспетчера (слайд 17) --- */
 (function () {
   const r = document.getElementById('limRange');
   function upd() {
