@@ -171,6 +171,30 @@
 
 <!-- 5 -->
 <section class="slide">
+  <div class="tag">ЛР5 · данные · Тимофей</div>
+  <h2>На чём проверяем: 124 задачи для ЛР5</h2>
+  <div class="row" style="gap:44px">
+    <div class="col" style="flex:1.35">
+      <table style="font-size:20px">
+        <tr><th>набор</th><th class="num">задач</th><th class="num">грузов n</th><th class="num">фур B</th><th class="num">загрузка фур</th></tr>
+        <tr><td>Обычные</td><td class="num">55</td><td class="num">8-15</td><td class="num">2, 3, 5</td><td class="num">85%</td></tr>
+        <tr><td>Плотная упаковка</td><td class="num">45</td><td class="num">10-15</td><td class="num">2, 3, 5</td><td class="num hl">96%</td></tr>
+        <tr><td>Большие</td><td class="num">24</td><td class="num">30-100</td><td class="num">5</td><td class="num">91%</td></tr>
+      </table>
+      <p class="statlbl" style="margin-top:14px">загрузка - насколько в среднем заполнены фуры, если взять их минимальное число</p>
+    </div>
+    <div class="col">
+      <ul class="pts">
+        <li><b>плотная</b> - свободного места почти нет, одна неудачная раскладка, и нужна лишняя фура</li>
+        <li>на обычных и плотных знаем точный ответ, на больших сверяемся с нижней границей ⌈Σw / C⌉</li>
+        <li>все методы получают одни и те же задачи, и для каждой проверено, что решение есть</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
   <div class="tag">ЛР5 · перебор · Сергей</div>
   <h2>Полный перебор - попробовать все B<sup>n</sup> раскладок</h2>
   <div class="row" style="gap:48px">
@@ -221,7 +245,7 @@
   <div class="take">Ответ всегда точный, но уже 15 грузов на 5 фур - это часы. Задача NP-трудная, быстрого и при этом всегда точного алгоритма для неё не известно</div>
 </section>
 
-<!-- 6 -->
+<!-- 7 -->
 <section class="slide">
   <div class="tag">ЛР5 · точное DP · Сергей</div>
   <h2 style="margin-bottom:16px">DP по маскам - помним, какие грузы уже уложены</h2>
@@ -265,7 +289,7 @@
   </ul>
 </section>
 
-<!-- 7 -->
+<!-- 8 -->
 <section class="slide">
   <div class="tag">ЛР5 · точное DP · Сергей</div>
   <h2 style="margin-bottom:14px">Послойное DP - помним, сколько веса уже в каждой фуре</h2>
@@ -376,7 +400,7 @@
   </ul>
 </section>
 
-<!-- 8 -->
+<!-- 9 -->
 <section class="slide">
   <div class="tag">ЛР5 · точное DP · Сергей</div>
   <h2>Сколько вариантов приходится хранить и перебирать</h2>
@@ -393,7 +417,7 @@
   </div>
 </section>
 
-<!-- 9 -->
+<!-- 10 -->
 <section class="slide">
   <div class="tag">ЛР5 · время работы · Сергей</div>
   <h2 style="margin-bottom:16px">Как растёт время, когда грузов становится больше</h2>
@@ -482,7 +506,7 @@
   </ul>
 </section>
 
-<!-- 10 -->
+<!-- 11 -->
 <section class="slide">
   <div class="tag">ЛР5 · жадный алгоритм · Роман</div>
   <h2>Жадный FFD - решает сразу и больше не пересматривает</h2>
@@ -542,7 +566,7 @@
   </div>
 </section>
 
-<!-- 11 -->
+<!-- 12 -->
 <section class="slide">
   <div class="tag">ЛР5 · Beam DP · Роман</div>
   <h2 style="margin-bottom:14px">Beam DP - то же DP, но помнит только K лучших состояний</h2>
@@ -653,7 +677,7 @@
   </ul>
 </section>
 
-<!-- 12 -->
+<!-- 13 -->
 <section class="slide">
   <div class="tag">ЛР5 · плотная упаковка · Роман</div>
   <h2 style="margin-bottom:14px">Плотная упаковка: 30 грузов, фуры по 224</h2>
@@ -822,30 +846,6 @@
 <text x="494.2" y="378.0" font-size="14" fill="#5b6675" text-anchor="middle" >не нужна</text></svg></div>
   </div>
   <div class="take" style="margin-top:10px;font-size:19px;padding:11px 22px">У FFD в четырёх фурах осталось 1 + 14 + 16 + 9 = 40 свободных единиц, но кусками, и последний груз весом 20 никуда не влез. Beam DP собрал остатки плотнее. Меньше 4 фур не бывает, 876 : 224 = 3,9</div>
-</section>
-
-<!-- 13 -->
-<section class="slide">
-  <div class="tag">ЛР5 · данные · Тимофей</div>
-  <h2>На чём проверяли: 124 задачи для ЛР5</h2>
-  <div class="row" style="gap:44px">
-    <div class="col" style="flex:1.35">
-      <table style="font-size:20px">
-        <tr><th>набор</th><th class="num">задач</th><th class="num">грузов n</th><th class="num">фур B</th><th class="num">загрузка фур</th></tr>
-        <tr><td>Обычные</td><td class="num">55</td><td class="num">8-15</td><td class="num">2, 3, 5</td><td class="num">85 ± 0,2%</td></tr>
-        <tr><td>Плотная упаковка</td><td class="num">45</td><td class="num">10-15</td><td class="num">2, 3, 5</td><td class="num hl">96 ± 6%</td></tr>
-        <tr><td>Большие</td><td class="num">24</td><td class="num">30-100</td><td class="num">5</td><td class="num">91 ± 6%</td></tr>
-      </table>
-      <p class="statlbl" style="margin-top:14px">загрузка - насколько заполнены фуры, если взять их минимальное число, среднее ± стандартное отклонение</p>
-    </div>
-    <div class="col">
-      <ul class="pts">
-        <li><b>плотная</b> - свободного места почти нет, одна неудачная раскладка, и нужна лишняя фура</li>
-        <li>на обычных и плотных знаем точный ответ, на больших сверяемся с нижней границей ⌈Σw / C⌉</li>
-        <li>все методы получают одни и те же задачи, и для каждой проверено, что решение есть</li>
-      </ul>
-    </div>
-  </div>
 </section>
 
 <!-- 14 -->
